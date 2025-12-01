@@ -3,6 +3,8 @@ import HomeScreen from "../screens/Home/HomeScreen";
 import PropertyListScreen from "../screens/Property/PropertyListScreen";
 import PropertyDetailsScreen from "../screens/Property/PropertyDetailsScreen";
 import TenantListScreen from "../screens/Tenant/TenantListScreen";
+import AllTenantsListScreen from "../screens/Tenant/AllTenantsListScreen";
+import TenantDetailScreen from "../screens/Tenant/TenantDetailScreen";
 import AddTenantScreen from "../screens/Property/AddTenantScreen";
 
 import AddPropertyWrapper from "./AddPropertyNavigatorWrapper";
@@ -26,6 +28,18 @@ export default function AppStack() {
         options={{ title: "Property Details" }}
       />
       <Stack.Screen name="TenantList" component={TenantListScreen} />
+
+      <Stack.Screen
+        name="AllTenantsList"
+        component={AllTenantsListScreen}
+        options={{ title: "All Tenants" }}
+      />
+
+      <Stack.Screen
+        name="TenantDetail"
+        component={TenantDetailScreen}
+        options={{ title: "Tenant Details" }}
+      />
 
       {/* Add this */}
       <Stack.Screen

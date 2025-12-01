@@ -136,6 +136,23 @@ export default function HomeScreen() {
             </View>
             <Text style={styles.secondaryActionArrow}>→</Text>
           </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.secondaryActionButton}
+            activeOpacity={0.8}
+            onPress={() => navigation.navigate("AllTenantsList")}
+          >
+            <View style={styles.secondaryActionIconContainer}>
+              <Text style={styles.actionIcon}>👥</Text>
+            </View>
+            <View style={styles.actionContent}>
+              <Text style={styles.secondaryActionTitle}>View Tenants</Text>
+              <Text style={styles.secondaryActionSubtitle}>
+                See all your tenants
+              </Text>
+            </View>
+            <Text style={styles.secondaryActionArrow}>→</Text>
+          </TouchableOpacity>
         </View>
       </ScrollView>
     </View>
