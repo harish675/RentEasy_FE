@@ -16,6 +16,7 @@ import {
 } from "react-native";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { getPropertyTenants } from "../../apis/tenant";
+import { useAuthStore } from '../../store/authStore';
 import { createRentPayment, getRentPaymentDetails } from "../../apis/rent";
 import BASE_URL from "../../congif";
 
@@ -162,17 +163,48 @@ export default function TenantListScreen({ route, navigation }: any) {
 
     const downloadInvoice = async (receiptUrl: string) => {
         try {
-            // Remove /rent-easy/api from BASE_URL and construct the full URL
-            const baseUrlWithoutApi = BASE_URL.replace('/rent-easy/api', '');
-            const fullUrl = `${receiptUrl.startsWith('http') ? receiptUrl : `${baseUrlWithoutApi}${receiptUrl}`}`;
+            // Extract filename from receiptUrl (e.g., "/static/invoices/Harish_Jadhav_Nov_2025.pdf" -> "Harish_Jadhav_Nov_2025.pdf")
+            const fileName = receiptUrl.split('/').pop();
 
-            console.log("Opening invoice URL:", fullUrl);
-            const supported = await Linking.canOpenURL(fullUrl);
+            if (!fileName) {
+                console.error("Invalid receipt URL:", receiptUrl);
+                Alert.alert("Error", "Invalid invoice URL");
+                return;
+            }
+
+            const encodedFileName = encodeURIComponent(`invoice/${fileName}`);
+
+            // Get token
+            const token = useAuthStore.getState().token;
+
+            // Fetch presigned URL from backend
+            const response = await fetch(`${BASE_URL}/file-handling/download?file_name=${encodedFileName}`, {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                },
+            });
+
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+
+            const data = await response.json();
+            const { url } = data;
+
+            if (!url) {
+                Alert.alert("Error", "Failed to get download URL");
+                return;
+            }
+
+            console.log("Opening invoice URL:", url);
+            const supported = await Linking.canOpenURL(url);
 
             if (supported) {
-                await Linking.openURL(fullUrl);
+                await Linking.openURL(url);
             } else {
-                Alert.alert("Error", "Cannot open invoice URL");
+                Alert.alert("Error", "Cannot open this URL: " + url);
             }
         } catch (error) {
             console.error("Error downloading invoice:", error);
